@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>لعبة التحدي - أبو خالد</title>
+    <style>
+        :root { --primary: #1a5276; --secondary: #27ae60; --danger: #e74c3c; --bg: #f4f7f6; --dark: #2c3e50; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 0; }
+        header { background: var(--primary); color: white; padding: 15px; text-align: center; font-size: 24px; font-weight: bold; }
+        nav { display: flex; justify-content: center; gap: 10px; background: var(--dark); padding: 10px; }
+        .nav-btn { padding: 10px 20px; cursor: pointer; border: none; background: transparent; color: white; font-weight: bold; border-radius: 5px; }
+        .nav-btn.active { background: var(--primary); }
+        .container { max-width: 1200px; margin: 20px auto; padding: 20px; background: white; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); }
+        .view { display: none; }
+        .view.active { display: block; }
+        .admin-grid, .tv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+        .card { border: 2px solid #eee; padding: 20px; border-radius: 12px; text-align: center; position: relative; }
+        .score { font-size: 30px; font-weight: bold; color: var(--primary); margin: 15px 0; }
+        .btn-group { display: flex; justify-content: center; gap: 5px; margin-bottom: 10px; }
+        button { cursor: pointer; border: none; padding: 8px 12px; border-radius: 5px; font-weight: bold; transition: 0.3s; }
+        .btn-add { background: var(--secondary); color: white; }
+        .btn-sub { background: var(--danger); color: white; }
+        .card-btn { font-size: 12px; border: 1px solid #ccc; }
+        .card-avail { background: #d4edda; color: #155724; }
+        .card-used { background: #f8d7da; color: #721c24; text-decoration: line-through; opacity: 0.6; }
+        .tv-card { background: white; border: 3px solid var(--primary); padding: 30px; }
+        .tv-score { font-size: 50px; color: var(--primary); font-weight: 900; }
+    </style>
+</head>
+<body>
+    <header>🏆 نظام لعبة التحدي - أبو خالد</header>
+    <nav>
+        <button class="nav-btn active" onclick="show('admin')">لوحة التحكم</button>
+        <button class="nav-btn" onclick="show('tv')">شاشة المتسابقين</button>
+    </nav>
+    <div class="container">
+        <div id="admin" class="view active"><div class="admin-grid" id="admin-list"></div></div>
+        <div id="tv" class="view"><div class="tv-grid" id="tv-list"></div></div>
+    </div>
+<script>
+    let state = JSON.parse(localStorage.getItem('gameData')) || {
+        teams: [
+            { name: "فريق 1", score: 100000, cards: ["خط النار", "سرقة", "ورط خصمك", "تخطي"], used: [] },
+            { name: "فريق 2", score: 100000, cards: ["خط النار", "سرقة", "ورط خصمك", "تخطي"], used: [] },
+            { name: "فريق 3", score: 100000, cards: ["خط النار", "سرقة", "ورط خصمك", "تخطي"], used: [] },
+            { name: "فريق 4", score: 100000, cards: ["خط النار", "سرقة", "ورط خصمك", "تخطي"], used: [] }
+        ]
+    };
+    function show(v) { document.querySelectorAll('.view').forEach(e=>e.classList.remove('active')); document.getElementById(v).classList.add('active'); document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active')); event.target.classList.add('active'); }
+    function save() { localStorage.setItem('gameData', JSON.stringify(state)); render(); }
+    function mod(i, a) { state.teams[i].score += a; save(); }
+    function toggle(i, c) { let idx = state.teams[i].used.indexOf(c); if(idx>-1) state.teams[i].used.splice(idx,1); else state.teams[i].used.push(c); save(); }
+    function render() {
+        let aHtml = '', tHtml = '';
+        state.teams.forEach((t, i) => {
+            let cards = t.cards.map(c => `<button onclick="toggle(${i},'${c}')" class="card-btn ${t.used.includes(c)?'card-used':'card-avail'}">${c}</button>`).join('');
+            aHtml += `<div class="card"><h3>${t.name}</h3><div class="score">${t.score.toLocaleString()}</div><div class="btn-group"><button class="btn-add" onclick="mod(${i},50000)">+50k</button><button class="btn-sub" onclick="mod(${i},-50000)">-50k</button></div><div>${cards}</div></div>`;
+            let tvCards = t.cards.map(c => `<span style="padding:5px; margin:2px; border-radius:3px; background:${t.used.includes(c)?'#eee':'#27ae60'}; color:${t.used.includes(c)?'#ccc':'white'}; ${t.used.includes(c)?'text-decoration:line-through':''}">${c}</span>`).join('');
+            tHtml += `<div class="card tv-card"><h2>${t.name}</h2><div class="tv-score">${t.score.toLocaleString()}</div>${t.score>=500000?'<div style="font-size:24px;">👑 فائز!</div>':''}<div>${tvCards}</div></div>`;
+        });
+        document.getElementById('admin-list').innerHTML = aHtml;
+        document.getElementById('tv-list').innerHTML = tHtml;
+    }
+    render();
+</script>
+</body>
+</html>
